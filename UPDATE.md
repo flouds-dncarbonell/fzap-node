@@ -252,11 +252,14 @@ formulário de criação. Aí a referência vira o handler Go mais o resource ir
 (`GroupDescription.ts`), e a ordem dos campos sai da leitura da mensagem, não de uma
 tela que não existe. Vale conferir antes de assumir que o dashboard resolveu a tela.
 
-O lint (`node-param-fixed-collection-type-unsorted-items`) exige ordem alfabética
-dentro de `fixedCollection`/`collection` e briga com a regra 1. Onde a ordem importa,
-desative na linha com `// eslint-disable-next-line` **e o motivo**, em vez de deixar o
-lint falhando calado — que é o estado dos blocos antigos (`sendButtons`, `sendList`,
-`sendTemplate`, entre outros: 21 erros herdados, todos de ordenação).
+> **A regra 1 caiu em 2026-08-02.** O `n8n-node release` roda `npm run lint` antes de
+> publicar e aborta com qualquer erro, e o pacote carregava 21 erros herdados — quase
+> todos de ordenação. Para publicar a 0.2.0, tudo foi alfabetizado e o pacote fechou
+> com **zero erros**. Hoje **o lint vence a ordem de renderização**: campos novos
+> entram em ordem alfabética por `displayName` (collections) ou `name` (dropdowns de
+> operação e evento). As regras 2 e 3 continuam valendo, e o dashboard segue sendo a
+> referência de *quais* campos existem, seus rótulos, limites e avisos — só não da
+> ordem. Ver [docs/release.md](./docs/release.md).
 
 ### Editor visual vs JSON
 
@@ -291,15 +294,21 @@ descrição, sem duplicar campo, via `displayOptions`:
 
 | Campo | displayOptions | Efeito |
 | --- | --- | --- |
-| seletor `Specify …` | `show: { '@version': [2] }` | só existe na v2 |
-| editor visual | `hide: { '@version': [2], <modo>: ['json'] }` | v1 sempre mostra; v2 esconde no modo JSON |
+| seletor `Specify …` | `show: { resource, operation }` | visível em todas as versões |
+| editor visual | `show: { …, <modo>: ['fields'] }` | aparece só no modo correspondente |
 | JSON legado em `Options` | `show: { '@version': [1] }` | some da v2 |
 | `Template Notes` (notice) | `show: { '@version': [1] }` | na v2 não há precedência a explicar |
 
-O truque está no `hide` com duas chaves: elas são **E**, então `hide: { '@version': [2],
-modo: ['json'] }` significa "esconda só na v2 quando o modo não for este" — que é o que
-permite v1 e v2 dividirem o mesmo campo sem duplicação. Isso importa no `sendTemplate`,
-onde a v1 mostra os três editores ao mesmo tempo e a v2 mostra um só.
+> **CORRIGIDO EM 2026-08-02.** A versão anterior deste trecho afirmava que as chaves
+> de `hide` são **E**, e mandava usar `hide: { '@version': [2], modo: [...] }`. **Elas
+> são OU.** Essa premissa errada escondeu os inputs de `sendTemplate`, `sendButtons` e
+> `sendList` em **todo** node v2 — o seletor aparecia sem nada para selecionar, entre
+> o commit `00df0f7` e a 0.2.0. O gate correto é por `show`, olhando só o modo: na v1
+> o seletor não existe, o parâmetro fica no `default` e o campo continua visível.
+> Onde o default não resolve (o `sendTemplate` da v1 mostra os três editores ao mesmo
+> tempo), exiba o seletor também na v1 — o `execute` continua ramificando por
+> `typeVersion` e a v1 mantém a precedência antiga. Detalhes em
+> [docs/armadilhas-n8n.md](./docs/armadilhas-n8n.md).
 
 No `execute`, o ramo é por `this.getNode().typeVersion`: `>= 2` lê o seletor, senão cai
 na precedência antiga, intacta.

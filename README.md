@@ -10,7 +10,7 @@ FZAP is a WhatsApp API service that allows you to send and receive messages, man
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
 
-## Local Testing
+## Development
 
 Run n8n with this package mounted as a custom extension:
 
@@ -20,6 +20,13 @@ docker compose up -d   # n8n on http://localhost:5678
 ```
 
 The node appears in the palette as **FZAP**. Rebuild and `docker compose restart n8n` to pick up changes.
+
+Internal docs live in [docs/](./docs/):
+
+- [docs/release.md](./docs/release.md) — publishing a new version
+- [docs/armadilhas-n8n.md](./docs/armadilhas-n8n.md) — n8n behaviours that have broken this node
+- [docs/testes-locais.md](./docs/testes-locais.md) — running and verifying locally
+- [UPDATE.md](./UPDATE.md) — keeping the node in sync with the FZAP API
 
 ## Operations
 
