@@ -14,6 +14,12 @@ exports.userOperations = [
         },
         options: [
             {
+                name: 'Block',
+                value: 'block',
+                description: 'Block a contact',
+                action: 'Block a contact',
+            },
+            {
                 name: 'Check WhatsApp',
                 value: 'checkWhatsApp',
                 description: 'Check if phone numbers are registered on WhatsApp',
@@ -24,6 +30,12 @@ exports.userOperations = [
                 value: 'getAvatar',
                 description: 'Get profile picture URL',
                 action: 'Get profile picture',
+            },
+            {
+                name: 'Get Contact',
+                value: 'getContact',
+                description: 'Get the stored details of a single contact',
+                action: 'Get a contact',
             },
             {
                 name: 'Get Contacts',
@@ -86,6 +98,12 @@ exports.userOperations = [
                 action: 'Set user presence',
             },
             {
+                name: 'Set Profile Avatar',
+                value: 'setProfileAvatar',
+                description: 'Set the profile picture of the connected account',
+                action: 'Set the profile avatar',
+            },
+            {
                 name: 'Set Profile Name',
                 value: 'setProfileName',
                 description: 'Update profile push name',
@@ -96,6 +114,12 @@ exports.userOperations = [
                 value: 'setProfileStatus',
                 description: 'Update profile status/about text',
                 action: 'Set profile status',
+            },
+            {
+                name: 'Unblock',
+                value: 'unblock',
+                description: 'Unblock a contact',
+                action: 'Unblock a contact',
             },
             {
                 name: 'Update Privacy Settings',
@@ -326,6 +350,51 @@ exports.userFields = [
                 description: 'Who can see you online',
             },
         ],
+    },
+    {
+        displayName: 'Phone Number',
+        name: 'blockPhone',
+        type: 'string',
+        required: true,
+        default: '',
+        placeholder: '5511999999999',
+        description: 'Contact to block or unblock, with country code and without the + sign',
+        displayOptions: {
+            show: {
+                resource: ['user'],
+                operation: ['block', 'unblock'],
+            },
+        },
+    },
+    {
+        displayName: 'Contact ID',
+        name: 'contactId',
+        type: 'string',
+        required: true,
+        default: '',
+        placeholder: '5511999999999@s.whatsapp.net',
+        description: 'Phone number or full JID of the contact to look up',
+        displayOptions: {
+            show: {
+                resource: ['user'],
+                operation: ['getContact'],
+            },
+        },
+    },
+    {
+        displayName: 'Image',
+        name: 'profileAvatarImage',
+        type: 'string',
+        required: true,
+        default: '',
+        placeholder: 'data:image/jpeg;base64,... or https://example.com/avatar.jpg',
+        description: 'New profile picture as base64 data URI or public URL',
+        displayOptions: {
+            show: {
+                resource: ['user'],
+                operation: ['setProfileAvatar'],
+            },
+        },
     },
 ];
 //# sourceMappingURL=UserDescription.js.map

@@ -26,6 +26,12 @@ exports.groupOperations = [
                 action: 'Create a group',
             },
             {
+                name: 'Decide Join Requests',
+                value: 'decideJoinRequests',
+                description: 'Approve or reject pending join requests',
+                action: 'Decide group join requests',
+            },
+            {
                 name: 'Ephemeral',
                 value: 'ephemeral',
                 description: 'Set disappearing timer for group messages',
@@ -68,6 +74,12 @@ exports.groupOperations = [
                 action: 'List groups',
             },
             {
+                name: 'List Join Requests',
+                value: 'listJoinRequests',
+                description: 'List the participants waiting for approval to join',
+                action: 'List group join requests',
+            },
+            {
                 name: 'Lock',
                 value: 'locked',
                 description: 'Set group locked status',
@@ -78,6 +90,12 @@ exports.groupOperations = [
                 value: 'removePhoto',
                 description: 'Remove group photo',
                 action: 'Remove group photo',
+            },
+            {
+                name: 'Set Join Approval',
+                value: 'setJoinApproval',
+                description: 'Require or stop requiring admin approval to join',
+                action: 'Set group join approval',
             },
             {
                 name: 'Set Name',
@@ -130,6 +148,9 @@ exports.groupFields = [
                     'removePhoto',
                     'setTopic',
                     'updateParticipants',
+                    'setJoinApproval',
+                    'listJoinRequests',
+                    'decideJoinRequests',
                 ],
             },
         },
@@ -309,6 +330,73 @@ exports.groupFields = [
             show: {
                 resource: ['group'],
                 operation: ['updateParticipants'],
+            },
+        },
+    },
+    {
+        displayName: 'Options',
+        name: 'groupCreateOptions',
+        type: 'collection',
+        placeholder: 'Add Option',
+        default: {},
+        displayOptions: {
+            show: {
+                resource: ['group'],
+                operation: ['create'],
+            },
+        },
+        options: [
+            {
+                displayName: 'Join Approval Required',
+                name: 'joinApprovalRequired',
+                type: 'boolean',
+                default: false,
+                description: 'Whether new members need an admin to approve their request before joining. Can also be changed later with Set Join Approval.',
+            },
+        ],
+    },
+    {
+        displayName: 'Approval Required',
+        name: 'groupJoinApprovalEnabled',
+        type: 'boolean',
+        default: true,
+        description: 'Whether new members need an admin to approve their request before joining',
+        displayOptions: {
+            show: {
+                resource: ['group'],
+                operation: ['setJoinApproval'],
+            },
+        },
+    },
+    {
+        displayName: 'Decision',
+        name: 'groupJoinRequestAction',
+        type: 'options',
+        options: [
+            { name: 'Approve', value: 'approve' },
+            { name: 'Reject', value: 'reject' },
+        ],
+        default: 'approve',
+        description: 'What to do with the listed requests',
+        displayOptions: {
+            show: {
+                resource: ['group'],
+                operation: ['decideJoinRequests'],
+            },
+        },
+    },
+    {
+        displayName: 'Participants',
+        name: 'groupJoinRequestParticipants',
+        type: 'string',
+        required: true,
+        default: '',
+        placeholder: '5511999999999,5511888888888',
+        description: 'Comma-separated phone numbers or JIDs to approve or reject. Use List Join Requests to find them.',
+        displayOptions: {
+            show: {
+                resource: ['group'],
+                operation: ['decideJoinRequests'],
             },
         },
     },

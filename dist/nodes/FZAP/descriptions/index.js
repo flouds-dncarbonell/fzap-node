@@ -21,6 +21,7 @@ __exportStar(require("./WebhookDescription"), exports);
 __exportStar(require("./AdminDescription"), exports);
 __exportStar(require("./ChatwootDescription"), exports);
 __exportStar(require("./GroupDescription"), exports);
+__exportStar(require("./CommunityDescription"), exports);
 __exportStar(require("./StatusDescription"), exports);
 __exportStar(require("./FolderDescription"), exports);
 __exportStar(require("./NewsletterDescription"), exports);

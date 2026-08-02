@@ -1,0 +1,3025 @@
+{
+	"$comment": "Gerado por scripts/extract-api.mjs a partir de routes.go/constants.go do FZAP. Não editar à mão — rode npm run api:baseline.",
+	"generatedAt": "2026-07-15",
+	"source": {
+		"routes": "routes.go",
+		"spec": "static/api/spec.yml",
+		"events": "constants.go"
+	},
+	"endpoints": [
+		{
+			"method": "POST",
+			"path": "/{p}/webhook/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/chatme/provision",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/chatwoot/global-db/status",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/chatwoot/migrate-inbox/execute",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/chatwoot/migrate-inbox/list-inboxes",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/chatwoot/migrate-inbox/preview",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/chatwoot/migrate-inbox/status",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/chatwoot/migrate-inbox/test",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/cloudapi/embedded-signup/config",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/cloudapi/embedded-signup/exchange",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/cloudapi/embedded-signup/log-error",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/cloudapi/embedded-signup/provision",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/diagnostics/resources",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/download-links/cleanup",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/download-links/stats",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/folders/{p}/instances",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/admin/folders/{p}/metadata",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/folders/{p}/public-dashboard/access-users/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/admin/folders/{p}/public-dashboard/access-users/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/folders/{p}/public-dashboard/access-users",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/folders/{p}/public-dashboard/access-users",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/folders/{p}/public-dashboard",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/admin/folders/{p}/public-dashboard",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/folders/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/folders/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/admin/folders/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/admin/folders/order",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/folders",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/folders",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/instances/{p}/consumption",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/instances/{p}/error-logs/dates",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/instances/{p}/error-logs/download-all",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/instances/{p}/error-logs/download",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/instances/{p}/error-logs",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/admin/instances/{p}/folder",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/instances/{p}/waha-cache",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/instances/consumption",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/license/revalidate/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/media-cache/clear",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/media-cache/stats",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/notifications",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "GET",
+			"path": "/admin/push/config",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/push/subscriptions",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/push/subscriptions",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/push/test",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/settings",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/settings",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/status/stream",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/users/{p}/clone",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/users/{p}/full",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/users/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/users/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/admin/users/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/users",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/users",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/voip/settings",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/admin/voip/settings",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/whitelabel/scripts/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/admin/whitelabel/scripts/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/whitelabel/scripts",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/whitelabel/scripts",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/admin/whitelabel",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/admin/whitelabel",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/admin/whitelabel",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/api/files/{p}/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/api/language/set",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/api/language",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/api/translations",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/avatars/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "POST",
+			"path": "/chat/archive",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/call/settings",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/call/ws",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": true
+		},
+		{
+			"method": "DELETE",
+			"path": "/chat/calls/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/calls/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/calls",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/conversations/{p}/attribution",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/conversations/{p}/labels",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/chat/conversations/{p}/labels",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/conversations/{p}/messages",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/conversations/{p}/search",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/conversations",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/delete",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/downloadaudio",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/downloaddocument",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/downloadimage",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/downloadvideo",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/labels",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/mark-all-read",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/markread",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/mute",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/pin",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/presence",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/react",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/audio",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/buttons/reply",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/buttons",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/carousel",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/contact",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/document",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/edit",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/image",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/list",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/location",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/pix",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/poll/vote",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/poll",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/ring",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/sticker",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/template",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/text",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/send/video",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/chat/stickers/{p}",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/stickers",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/chat/templates/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/chat/templates/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chat/templates",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chat/templates",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/chatme/webhooks/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/chatme/webhooks/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatme/webhooks",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatme/webhooks",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/chatwoot/chat",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/cleanup",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/chatwoot/config",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/config",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/config",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/chatwoot/connection",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/create-inbox",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/embed-setup",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed/history",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed/journey",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed/lead",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed/resolve-inbox",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/embed/send-conversion",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed/url",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed/user-data-cache",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/embed",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/history/import/reconcile",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/history/import/reset-full",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/history/import/reset-local",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/history/import/status",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/history/import",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/history/inboxes",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/history/status",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/inboxes",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/setup-capi",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/status",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/test-db",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/test",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/chatwoot/update-inbox",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/chatwoot/waba-config",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/waba-config",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/waba-config",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/waba-inbox/check",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/waba-inbox/preview",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/waba-inbox",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/waba-webhook/reapply",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/chatwoot/waba-webhook/status",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/chatwoot/webhook/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/cloudapi/embedded-signup/config",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/embedded-signup/exchange",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/embedded-signup/launch",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/embedded-signup/log-error",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/embedded-signup/provision",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/cloudapi/health",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/media/upload",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/upload-header-media-url",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/upload-header-media",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/webhook-ping/start",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/cloudapi/webhook-ping",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/webhook-subscription",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/cloudapi/webhook-token",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/community/create",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/community/delete",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"DELETE"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/community/delete",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"DELETE"
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/community/info",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/community/link",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/community/list",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/community/participants",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/community/subgroups",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/community/unlink",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/community/update",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"PATCH"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/community/update",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"PATCH"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/connect/wa/assert",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/connect/wa/challenge",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/connect/wa",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/dash/{p}/ads",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/dash/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/dashboard",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/block",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/cmdline",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/goroutine",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/heap",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/mutex",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/profile",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/symbol",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"GET",
+				"POST"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/debug/pprof/symbol",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"GET",
+				"POST"
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/threadcreate",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof/trace",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/debug/pprof",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/docs/api/index.html",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/docs/api",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/docs/search",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/docs",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/download/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/embed/wa-signup/config",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/embed/wa-signup/exchange",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/embed/wa-signup/log-error",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/embed/wa-signup/provision",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/embed/wa-signup",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/folder/instances/{p}/full",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/folder/instances/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/folder/instances",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/folder/instances",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/folder/metadata",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/folder/status/stream",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/announce",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/create",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/ephemeral",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/group/info",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/inviteinfo",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/group/invitelink",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/join",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/leave",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/group/list",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/locked",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/name",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/photo/remove",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/photo",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/topic",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/group/updateparticipants",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/internal/validate-domain",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "GET",
+			"path": "/license/info",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/license/status",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/manifest.webmanifest",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/follow",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/newsletter/list",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/react",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/send/document",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/send/image",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/send/text",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/send/video",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/newsletter/unfollow",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/paid-traffic/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/contacts",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/conversion-events",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/funnel",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "PUT",
+			"path": "/paid-traffic/funnel",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/leads/{p}/conversion-history",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/paid-traffic/leads/{p}/enrich",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/leads/{p}/journey",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/paid-traffic/leads/{p}/resolve-lid",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/paid-traffic/leads/{p}/send-conversion",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/leads/{p}/user-data-cache",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "POST",
+			"path": "/paid-traffic/leads/{p}/webhook",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/leads/{p}",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/leads/export",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/leads",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/stats",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/paid-traffic/test-conversion",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/paid-traffic/tracking-events",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/ads/{p}/export",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/ads/{p}/leads/{p}/conversion",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/ads/{p}/leads",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/ads/{p}/stats",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/auth",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/connect-link/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/connect/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/disconnect/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/embedded-signup/{p}/launch",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/logo/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/public/dash/{p}/pairphone/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/passkey/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/qr/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}/stream",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/dash/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/whitelabel/icon/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/public/whitelabel/logo",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/rabbitmq/consumers",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/rabbitmq/status",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/service-worker.js",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/bindAddress/options",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/bindAddress/test",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/bindAddress",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/call-rejection/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/call-rejection/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/connect-link",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/connect",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/disconnect",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/establish-session",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/force-session",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/logout",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PATCH",
+			"path": "/session/metadata",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/pairphone",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/passkey/assert",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/passkey/collect",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/session/passkey",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/passkey",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/passkey",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/profile",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/proxy/rotation/rotate-now",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/session/proxy/rotation",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/proxy/rotation",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/proxy/rotation",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/proxy/test",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/proxy",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/qr",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/reset",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/session/s3/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/s3/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/s3/config",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/s3/status",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/session/s3/test",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/session/status/stream",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "GET",
+			"path": "/session/status",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/status/delete",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/status/send-image",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/status/send-text",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/status/send-video",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/sticker/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/test/link-preview-peer",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": true
+		},
+		{
+			"method": "DELETE",
+			"path": "/typebot/bots/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/typebot/bots/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/typebot/bots/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/typebot/bots",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/typebot/bots",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/typebot/ignore",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/typebot/sessions/{p}/status",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/typebot/sessions/{p}",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/typebot/sessions/start",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/typebot/settings",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/typebot/settings",
+			"inScope": false,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/avatar",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/block",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/check",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/contact",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/contacts",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/info",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/lid/get",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/lid/get",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/lid/list",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/lid/reverse",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/lid/reverse",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/presence",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/privacy/settings",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/user/privacy/settings",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/user/profile/avatar",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/user/profile/name",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/user/profile/name",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/user/profile/status",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/user/unblock",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "OPTIONS",
+			"path": "/wa/attribution/click-status",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"OPTIONS"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/wa/attribution/click-status",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"OPTIONS"
+			]
+		},
+		{
+			"method": "OPTIONS",
+			"path": "/wa/attribution/click",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"OPTIONS"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/wa/attribution/click",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"OPTIONS"
+			]
+		},
+		{
+			"method": "OPTIONS",
+			"path": "/wa/attribution/pageview",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"OPTIONS"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/wa/attribution/pageview",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"POST",
+				"OPTIONS"
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/wa/pixel.js",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/{p}/auth/qr",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/auth/request-code",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/waha/api/{p}/chats/{p}/messages/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/waha/api/{p}/chats/{p}/messages/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/chats/{p}/messages/read",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/groups/{p}/admin/demote",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/groups/{p}/admin/promote",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/waha/api/{p}/groups/{p}/description",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/groups/{p}/participants/add",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/groups/{p}/participants/remove",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/{p}/groups/{p}/participants/v2",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/waha/api/{p}/groups/{p}/picture",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/{p}/groups/{p}/picture",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/waha/api/{p}/groups/{p}/picture",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/waha/api/{p}/groups/{p}/subject",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/{p}/groups/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/{p}/lids/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/media/convert/voice",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/{p}/presence",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/contacts/all",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/contacts/block",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/contacts/check-exists",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/contacts/profile-picture",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/contacts/unblock",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/contacts",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/files/{p}/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/waha/api/reaction",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendAudio",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendContactVcard",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendFile",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendImage",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendLocation",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendSeen",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendText",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendVideo",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sendVoice",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/server/status",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sessions/{p}/logout",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/waha/api/sessions/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/sessions/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/waha/api/sessions/{p}",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sessions/logout",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/waha/api/sessions",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/waha/api/sessions",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": false
+		},
+		{
+			"method": "DELETE",
+			"path": "/webhook/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "PUT",
+			"path": "/webhook/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/webhook/meta/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false,
+			"methodAliases": [
+				"GET",
+				"POST"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/webhook/meta/{p}",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false,
+			"methodAliases": [
+				"GET",
+				"POST"
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/webhook/meta",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"GET",
+				"POST"
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/webhook/meta",
+			"inScope": true,
+			"documented": false,
+			"noOpenapi": false,
+			"methodAliases": [
+				"GET",
+				"POST"
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/webhook",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "POST",
+			"path": "/webhook",
+			"inScope": true,
+			"documented": true,
+			"noOpenapi": false
+		},
+		{
+			"method": "GET",
+			"path": "/whitelabel/scripts/runtime",
+			"inScope": false,
+			"documented": false,
+			"noOpenapi": true
+		}
+	],
+	"events": [
+		"All",
+		"AppState",
+		"AppStateSyncComplete",
+		"AutomationMessage",
+		"AutomationMessageReaction",
+		"Blocklist",
+		"BlocklistChange",
+		"CATRefreshError",
+		"CallAccept",
+		"CallOffer",
+		"CallOfferNotice",
+		"CallPreAccept",
+		"CallReject",
+		"CallRelayLatency",
+		"CallTerminate",
+		"CallTransport",
+		"ChatPresence",
+		"ClientOutdated",
+		"ConnectFailure",
+		"Connected",
+		"Disconnected",
+		"FBMessage",
+		"GroupInfo",
+		"HistorySync",
+		"IdentityChange",
+		"JoinedGroup",
+		"KeepAliveRestored",
+		"KeepAliveTimeout",
+		"LoggedOut",
+		"MediaRetry",
+		"Message",
+		"NewsletterJoin",
+		"NewsletterLeave",
+		"NewsletterLiveUpdate",
+		"NewsletterMuteChange",
+		"OfflineSyncCompleted",
+		"OfflineSyncPreview",
+		"PairError",
+		"PairPasskeyConfirmation",
+		"PairPasskeyError",
+		"PairPasskeyRequest",
+		"PairSuccess",
+		"Picture",
+		"Presence",
+		"PrivacySettings",
+		"PushNameSetting",
+		"QR",
+		"QRScannedWithoutMultidevice",
+		"ReadReceipt",
+		"Receipt",
+		"StatusMessage",
+		"StreamError",
+		"StreamReplaced",
+		"TemporaryBan",
+		"UndecryptableMessage",
+		"UnknownCallEvent",
+		"UserAbout",
+		"WABAAll",
+		"WABAMessage",
+		"WABAStatus",
+		"WAHA_MEGA",
+		"call.accepted",
+		"call.ended",
+		"call.ringing"
+	]
+}

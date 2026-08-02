@@ -1,6 +1,6 @@
 {
     "name": "n8n-nodes-fzap",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "description": "n8n nodes for FZAP WhatsApp API",
     "license": "MIT",
     "homepage": "https://flouds.com.br",
@@ -26,7 +26,10 @@
         "dev": "n8n-node dev",
         "lint": "n8n-node lint",
         "lint:fix": "n8n-node lint --fix",
-        "release": "n8n-node release"
+        "release": "n8n-node release",
+        "api:baseline": "node scripts/extract-api.mjs > docs/fzap-api-baseline.json",
+        "check:drift": "node scripts/check-drift.mjs",
+        "check:drift:source": "node scripts/check-drift.mjs --against-source"
     },
     "files": [
         "dist"

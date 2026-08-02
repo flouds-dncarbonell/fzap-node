@@ -5,6 +5,7 @@ export * from './WebhookDescription';
 export * from './AdminDescription';
 export * from './ChatwootDescription';
 export * from './GroupDescription';
+export * from './CommunityDescription';
 export * from './StatusDescription';
 export * from './FolderDescription';
 export * from './NewsletterDescription';

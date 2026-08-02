@@ -10,7 +10,14 @@ import type {
 } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 
-import { fzapApiRequest, fzapAdminApiRequest, getFzapInstanceOptions } from './GenericFunctions';
+import {
+	fzapApiRequest,
+	fzapAdminApiRequest,
+	getFzapInstanceOptions,
+	getFzapTemplateNameOptions,
+	getFzapTemplateLanguageOptions,
+	getFzapTemplateVariableOptions,
+} from './GenericFunctions';
 import {
 	sessionOperations,
 	sessionFields,
@@ -26,6 +33,8 @@ import {
 	chatwootFields,
 	groupOperations,
 	groupFields,
+	communityOperations,
+	communityFields,
 	statusOperations,
 	statusFields,
 	folderOperations,
@@ -44,7 +53,11 @@ export class FZAP implements INodeType {
 		name: 'fzap',
 		icon: 'file:fzap.svg',
 		group: ['transform'],
-		version: 1,
+		// v2 replaced the silent "JSON in Options wins over the visual editor" precedence of
+		// sendButtons/sendList/sendTemplate with an explicit "Specify …" selector. Workflows
+		// saved before it stay on v1 and keep the old fields and the old precedence.
+		version: [1, 2],
+		defaultVersion: 2,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Interact with FZAP WhatsApp API',
 		defaults: {
@@ -84,6 +97,7 @@ export class FZAP implements INodeType {
 							'webhook',
 							'chatwoot',
 							'group',
+							'community',
 							'status',
 							'newsletter',
 							'paidTraffic',
@@ -108,6 +122,10 @@ export class FZAP implements INodeType {
 					{
 						name: 'Chatwoot',
 						value: 'chatwoot',
+					},
+					{
+						name: 'Community',
+						value: 'community',
 					},
 					{
 						name: 'Download',
@@ -169,6 +187,7 @@ export class FZAP implements INodeType {
 							'webhook',
 							'chatwoot',
 							'group',
+							'community',
 							'status',
 							'newsletter',
 							'paidTraffic',
@@ -197,6 +216,9 @@ export class FZAP implements INodeType {
 			// Group
 			...groupOperations,
 			...groupFields,
+			// Community
+			...communityOperations,
+			...communityFields,
 			// Status
 			...statusOperations,
 			...statusFields,
@@ -221,6 +243,15 @@ export class FZAP implements INodeType {
 			async getInstances(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				return getFzapInstanceOptions.call(this);
 			},
+			async getTemplateNames(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return getFzapTemplateNameOptions.call(this);
+			},
+			async getTemplateLanguages(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return getFzapTemplateLanguageOptions.call(this);
+			},
+			async getTemplateVariables(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return getFzapTemplateVariableOptions.call(this);
+			},
 		},
 	};
 
@@ -229,6 +260,42 @@ export class FZAP implements INodeType {
 		const returnData: INodeExecutionData[] = [];
 		const resource = this.getNodeParameter('resource', 0) as string;
 		const operation = this.getNodeParameter('operation', 0) as string;
+		// The API rejects a quote that carries only one half of the pair (validateMessageFields),
+		// so fail here with a legible message instead of letting it come back as a 400.
+		const applyReplyTo = (contextInfo: IDataObject, options: IDataObject): void => {
+			const stanzaId = options.replyTo as string | undefined;
+			const participant = options.replyToParticipant as string | undefined;
+
+			if (stanzaId && !participant) {
+				throw new NodeOperationError(
+					this.getNode(),
+					'Reply To Message ID also needs Reply To Participant',
+					{
+						description:
+							'WhatsApp quotes carry both halves. Set Reply To Participant to the JID of whoever sent the quoted message — in a one-to-one chat that is the contact itself.',
+					},
+				);
+			}
+
+			if (participant && !stanzaId) {
+				throw new NodeOperationError(
+					this.getNode(),
+					'Reply To Participant also needs Reply To Message ID',
+					{
+						description:
+							'Set Reply To Message ID to the ID of the message being quoted.',
+					},
+				);
+			}
+
+			if (stanzaId) contextInfo.stanzaId = stanzaId;
+			if (participant) contextInfo.participant = participant;
+		};
+		const parseWaLabelIds = (raw: string): string[] =>
+			raw
+				.split(',')
+				.map((id) => id.trim())
+				.filter((id) => id !== '');
 		const parseJsonField = (value: unknown, fieldName: string): IDataObject | IDataObject[] => {
 			if (!value || (typeof value === 'string' && value.trim() === '')) {
 				return {};
@@ -238,9 +305,223 @@ export class FZAP implements INodeType {
 			}
 			try {
 				return JSON.parse(value as string) as IDataObject | IDataObject[];
-			} catch (error) {
+			} catch {
 				throw new NodeOperationError(this.getNode(), `Invalid JSON in ${fieldName}`);
 			}
+		};
+		const buildTemplateComponents = (value: IDataObject): IDataObject[] => {
+			const rawComponents = value.components;
+			if (!Array.isArray(rawComponents)) {
+				return [];
+			}
+
+			return rawComponents
+				.map((rawComponent) => {
+					const component = rawComponent as IDataObject;
+					const type = String(component.type ?? '');
+					if (!type) {
+						return null;
+					}
+
+					const builtComponent: IDataObject = { type };
+
+					if (type === 'button') {
+						if (component.subType) builtComponent.sub_type = component.subType;
+						if (component.index !== undefined && component.index !== '') {
+							builtComponent.index = String(component.index);
+						}
+					}
+
+					const parametersContainer = component.parameters as IDataObject | undefined;
+					const rawParameters = parametersContainer?.parameters;
+					if (Array.isArray(rawParameters)) {
+						const builtParameters = rawParameters
+							.map((rawParameter) => {
+								const parameter = rawParameter as IDataObject;
+								const parameterType = String(parameter.type ?? '');
+								if (!parameterType) {
+									return null;
+								}
+
+								const builtParameter: IDataObject = { type: parameterType };
+
+								if (parameterType === 'text') {
+									if (parameter.parameterName) {
+										builtParameter.parameter_name = parameter.parameterName;
+									}
+									if (parameter.text !== undefined && parameter.text !== '') {
+										builtParameter.text = parameter.text;
+									}
+								} else if (parameterType === 'payload') {
+									if (parameter.payload !== undefined && parameter.payload !== '') {
+										builtParameter.payload = parameter.payload;
+									}
+								} else if (
+									parameterType === 'image' ||
+									parameterType === 'video' ||
+									parameterType === 'document'
+								) {
+									if (parameter.mediaLink !== undefined && parameter.mediaLink !== '') {
+										const mediaPayload: IDataObject = {
+											link: parameter.mediaLink,
+										};
+										if (parameterType === 'document' && parameter.fileName) {
+											mediaPayload.filename = parameter.fileName;
+										}
+										builtParameter[parameterType] = mediaPayload;
+									}
+								}
+
+								return builtParameter;
+							})
+							.filter((entry): entry is IDataObject => entry !== null);
+
+						if (builtParameters.length > 0) {
+							builtComponent.parameters = builtParameters;
+						}
+					}
+
+					return builtComponent;
+				})
+				.filter((entry): entry is IDataObject => entry !== null);
+		};
+			const buildTemplateComponentsFromVariables = (value: IDataObject): IDataObject[] => {
+			const rawVariables = value.variables;
+			if (!Array.isArray(rawVariables)) {
+				return [];
+			}
+
+				const groupedComponents = new Map<string, IDataObject>();
+
+			for (const rawVariable of rawVariables) {
+				const variable = rawVariable as IDataObject;
+				if (!variable.slot) {
+					continue;
+				}
+
+				const slotStr = String(variable.slot);
+				let componentName: string;
+				let parameterType: string;
+				let subType: string;
+				let buttonIndex: string;
+				let slotIndexNum: number;
+				let slotPlaceholder: string;
+
+				if (slotStr.includes('|')) {
+					// Compact pipe-delimited format: component|parameterType|slotIndex|placeholder|subType|buttonIndex
+					const parts = slotStr.split('|');
+					componentName = (parts[0] ?? '').toUpperCase();
+					parameterType = parts[1] ?? 'text';
+					slotIndexNum = Number(parts[2] ?? 0);
+					slotPlaceholder = parts[3] ?? '';
+					subType = parts[4] ?? '';
+					buttonIndex = parts[5] ?? '';
+				} else {
+					// Legacy JSON format (backward compatibility)
+					let slotMetadata: IDataObject;
+					try {
+						slotMetadata = JSON.parse(slotStr) as IDataObject;
+					} catch {
+						continue;
+					}
+					componentName = String(slotMetadata.component ?? '').toUpperCase();
+					parameterType = String(slotMetadata.parameterType ?? 'text');
+					subType = String(slotMetadata.subType ?? '');
+					const buttonIndexRaw = slotMetadata.buttonIndex;
+					buttonIndex =
+						buttonIndexRaw !== null && buttonIndexRaw !== undefined
+							? String(buttonIndexRaw)
+							: '';
+					slotIndexNum = Number(slotMetadata.index ?? 0);
+					// Normalize: strip {{ }} so logic is the same as new format
+					slotPlaceholder = String(slotMetadata.placeholder ?? '').replace(/^\{\{|\}\}$/g, '');
+				}
+				const componentType =
+					componentName === 'BUTTON'
+						? 'button'
+						: componentName === 'HEADER'
+							? 'header'
+							: 'body';
+				const componentKey =
+					componentType === 'button'
+						? `${componentType}:${subType}:${buttonIndex}`
+						: componentType;
+
+				let component = groupedComponents.get(componentKey);
+				if (!component) {
+					component = { type: componentType, parameters: [] };
+					if (componentType === 'button') {
+						if (subType) component.sub_type = subType;
+						if (buttonIndex) component.index = buttonIndex;
+					}
+					groupedComponents.set(componentKey, component);
+				}
+
+				const builtParameter: IDataObject = { type: parameterType };
+				if (parameterType === 'text') {
+					if (variable.value !== undefined && variable.value !== '') {
+						builtParameter.text = variable.value;
+					}
+					// Named variables (e.g. "agendamento") get parameter_name; numeric positional (e.g. "1") do not
+					if (slotPlaceholder && isNaN(Number(slotPlaceholder))) {
+						builtParameter.parameter_name = slotPlaceholder;
+					}
+				} else if (parameterType === 'payload') {
+					const payloadValue = variable.payload ?? variable.value;
+					if (payloadValue !== undefined && payloadValue !== '') {
+						builtParameter.payload = payloadValue;
+					}
+				} else if (parameterType === 'coupon_code') {
+					// COPY_CODE buttons: Meta expects the code under its own key, not `text`.
+					if (variable.value !== undefined && variable.value !== '') {
+						builtParameter.coupon_code = variable.value;
+					}
+				} else if (
+					parameterType === 'image' ||
+					parameterType === 'video' ||
+					parameterType === 'document'
+				) {
+					if (variable.mediaLink !== undefined && variable.mediaLink !== '') {
+						const mediaPayload: IDataObject = { link: variable.mediaLink };
+						if (parameterType === 'document' && variable.fileName) {
+							mediaPayload.filename = variable.fileName;
+						}
+						builtParameter[parameterType] = mediaPayload;
+					}
+				}
+
+				const parameters = component.parameters as IDataObject[];
+				parameters.push({
+					...builtParameter,
+					__slotIndex: slotIndexNum,
+				});
+			}
+
+			const sortWeight: Record<string, number> = {
+				header: 0,
+				body: 1,
+				button: 2,
+			};
+
+			return [...groupedComponents.values()]
+				.map((component): IDataObject => {
+					const parameters = ((component.parameters as IDataObject[]) || [])
+						.sort((a, b) => Number(a.__slotIndex ?? 0) - Number(b.__slotIndex ?? 0))
+						.map(({ __slotIndex, ...parameter }) => parameter as IDataObject);
+					return {
+						...component,
+						parameters,
+					};
+				})
+				.sort((a: IDataObject, b: IDataObject) => {
+					const typeDiff =
+						(sortWeight[String(a.type ?? '')] ?? 99) - (sortWeight[String(b.type ?? '')] ?? 99);
+					if (typeDiff !== 0) {
+						return typeDiff;
+					}
+
+					return String(a.index ?? '').localeCompare(String(b.index ?? ''));
+				});
 		};
 		const splitCommaList = (value: string): string[] =>
 			value
@@ -578,8 +859,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const contextInfo: IDataObject = {};
-						if (options.replyTo) contextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) contextInfo.participant = options.replyToParticipant;
+						applyReplyTo(contextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) contextInfo.mentionedJid = jids;
@@ -615,8 +895,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const contextInfo: IDataObject = {};
-						if (options.replyTo) contextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) contextInfo.participant = options.replyToParticipant;
+						applyReplyTo(contextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) contextInfo.mentionedJid = jids;
@@ -652,8 +931,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const contextInfo: IDataObject = {};
-						if (options.replyTo) contextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) contextInfo.participant = options.replyToParticipant;
+						applyReplyTo(contextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) contextInfo.mentionedJid = jids;
@@ -688,8 +966,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const contextInfo: IDataObject = {};
-						if (options.replyTo) contextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) contextInfo.participant = options.replyToParticipant;
+						applyReplyTo(contextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) contextInfo.mentionedJid = jids;
@@ -725,8 +1002,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const videoContextInfo: IDataObject = {};
-						if (options.replyTo) videoContextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) videoContextInfo.participant = options.replyToParticipant;
+						applyReplyTo(videoContextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) videoContextInfo.mentionedJid = jids;
@@ -758,8 +1034,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const stickerContextInfo: IDataObject = {};
-						if (options.replyTo) stickerContextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) stickerContextInfo.participant = options.replyToParticipant;
+						applyReplyTo(stickerContextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) stickerContextInfo.mentionedJid = jids;
@@ -790,8 +1065,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const contactContextInfo: IDataObject = {};
-						if (options.replyTo) contactContextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) contactContextInfo.participant = options.replyToParticipant;
+						applyReplyTo(contactContextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) contactContextInfo.mentionedJid = jids;
@@ -827,8 +1101,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const locationContextInfo: IDataObject = {};
-						if (options.replyTo) locationContextInfo.stanzaId = options.replyTo;
-						if (options.replyToParticipant) locationContextInfo.participant = options.replyToParticipant;
+						applyReplyTo(locationContextInfo, options);
 						if (options.mentionedJid) {
 							const jids = (options.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) locationContextInfo.mentionedJid = jids;
@@ -908,8 +1181,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const buttonsContextInfo: IDataObject = {};
-						if (buttonsOptions.replyTo) buttonsContextInfo.stanzaId = buttonsOptions.replyTo;
-						if (buttonsOptions.replyToParticipant) buttonsContextInfo.participant = buttonsOptions.replyToParticipant;
+						applyReplyTo(buttonsContextInfo, buttonsOptions);
 						if (buttonsOptions.mentionedJid) {
 							const jids = (buttonsOptions.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) buttonsContextInfo.mentionedJid = jids;
@@ -918,9 +1190,21 @@ export class FZAP implements INodeType {
 							requestBody.contextInfo = buttonsContextInfo;
 						}
 
-						// JSON takes precedence if provided
-						if (buttonsOptions.buttonsJson) {
-							requestBody.buttons = parseJsonField(buttonsOptions.buttonsJson as string, 'Buttons (JSON)');
+						// v1 hides the JSON inside Options and lets it silently win over the visual
+						// editor. v2 asks which one to use.
+						const buttonsVersion = this.getNode().typeVersion;
+						let buttonsJson = '';
+						if (buttonsVersion >= 2) {
+							const buttonsSpecifyMode = this.getNodeParameter('buttonsSpecifyMode', i, 'fields') as string;
+							if (buttonsSpecifyMode === 'json') {
+								buttonsJson = this.getNodeParameter('buttonsListJson', i, '') as string;
+							}
+						} else {
+							buttonsJson = (buttonsOptions.buttonsJson as string) || '';
+						}
+
+						if (buttonsJson) {
+							requestBody.buttons = parseJsonField(buttonsJson, 'Buttons (JSON)');
 						} else if (buttonsList.buttons && Array.isArray(buttonsList.buttons)) {
 							// Process visual button editor
 							const buttons = (buttonsList.buttons as IDataObject[]).map((btn) => {
@@ -949,6 +1233,169 @@ export class FZAP implements INodeType {
 						);
 					}
 
+					else if (operation === 'sendCarousel') {
+						const phone = this.getNodeParameter('phone', i) as string;
+						const header = this.getNodeParameter('carouselHeader', i, '') as string;
+						const body = this.getNodeParameter('carouselBody', i) as string;
+						const footer = this.getNodeParameter('carouselFooter', i, '') as string;
+						const cardsMode = this.getNodeParameter('carouselCardsMode', i, 'fields') as string;
+						const carouselOptions = this.getNodeParameter('carouselOptions', i, {}) as IDataObject;
+
+						const requestBody: IDataObject = { phone, body };
+
+						if (header) requestBody.header = header;
+						if (footer) requestBody.footer = footer;
+						if (carouselOptions.carouselType) requestBody.carouselType = carouselOptions.carouselType;
+						if (carouselOptions.messageVersion) requestBody.messageVersion = carouselOptions.messageVersion;
+						if (carouselOptions.id) requestBody.id = carouselOptions.id;
+						if (carouselOptions.async !== undefined) requestBody.async = carouselOptions.async;
+
+						if (cardsMode === 'json') {
+							const cardsJson = this.getNodeParameter('carouselCardsJson', i, '') as string;
+							requestBody.cards = parseJsonField(cardsJson, 'Cards (JSON)');
+						} else {
+							const carouselCards = this.getNodeParameter('carouselCards', i, {}) as IDataObject;
+							if (carouselCards.cards && Array.isArray(carouselCards.cards)) {
+								const cards = (carouselCards.cards as IDataObject[]).map((card) => {
+									const c: IDataObject = {};
+									if (card.header) c.header = card.header;
+									if (card.body) c.body = card.body;
+									if (card.footer) c.footer = card.footer;
+
+									if (card.headerType === 'image' && card.image) {
+										c.headerType = 'image';
+										c.image = card.image;
+									} else if (card.headerType === 'video' && card.video) {
+										c.headerType = 'video';
+										c.video = card.video;
+									} else if (card.header) {
+										c.headerType = 'text';
+									}
+
+									const cardButtons = card.buttons as IDataObject;
+									if (cardButtons?.items && Array.isArray(cardButtons.items)) {
+										c.buttons = (cardButtons.items as IDataObject[]).map((btn) => {
+											const b: IDataObject = {};
+											if (btn.buttonText) b.buttonText = btn.buttonText;
+											if (btn.type) b.type = btn.type;
+											if (btn.buttonId) b.buttonId = btn.buttonId;
+											if (btn.url) b.url = btn.url;
+											if (btn.copyCode) b.copyCode = btn.copyCode;
+											if (btn.phoneNumber) b.phoneNumber = btn.phoneNumber;
+											return b;
+										});
+									}
+									return c;
+								});
+								if (cards.length > 0) {
+									requestBody.cards = cards;
+								}
+							}
+						}
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/send/carousel',
+							requestBody,
+							i,
+						);
+					}
+
+					else if (operation === 'sendPix') {
+						const phone = this.getNodeParameter('phone', i) as string;
+						const keyType = this.getNodeParameter('pixKeyType', i) as string;
+						const key = this.getNodeParameter('pixKey', i) as string;
+						const name = this.getNodeParameter('pixName', i, '') as string;
+						const pixOptions = this.getNodeParameter('pixOptions', i, {}) as IDataObject;
+
+						const requestBody: IDataObject = { phone, keyType, key };
+
+						if (name) requestBody.name = name;
+						if (pixOptions.currency) requestBody.currency = pixOptions.currency;
+						if (pixOptions.amount) requestBody.amount = pixOptions.amount;
+						if (pixOptions.description) requestBody.description = pixOptions.description;
+						if (pixOptions.instructions) requestBody.instructions = pixOptions.instructions;
+						if (pixOptions.buttonParamsJSON) {
+							requestBody.buttonParams = parseJsonField(
+								pixOptions.buttonParamsJSON as string,
+								'Button Params (JSON)',
+							);
+						}
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/send/pix',
+							requestBody,
+							i,
+						);
+					}
+
+					else if (operation === 'sendButtonsReply') {
+						const phone = this.getNodeParameter('phone', i) as string;
+						const stanzaId = this.getNodeParameter('buttonsReplyStanzaId', i) as string;
+						const selectedButtonId = this.getNodeParameter('buttonsReplySelectedButtonId', i, '') as string;
+						const selectedDisplayText = this.getNodeParameter('buttonsReplySelectedDisplayText', i, '') as string;
+						const kind = this.getNodeParameter('buttonsReplyKind', i, 'legacy') as string;
+						const buttonsReplyOptions = this.getNodeParameter('buttonsReplyOptions', i, {}) as IDataObject;
+
+						const requestBody: IDataObject = { phone, stanzaId, kind };
+
+						if (selectedButtonId) requestBody.selectedButtonId = selectedButtonId;
+						if (selectedDisplayText) requestBody.selectedDisplayText = selectedDisplayText;
+						if (buttonsReplyOptions.participant) requestBody.participant = buttonsReplyOptions.participant;
+						if (buttonsReplyOptions.cardIndex) requestBody.cardIndex = buttonsReplyOptions.cardIndex;
+						if (buttonsReplyOptions.id) requestBody.id = buttonsReplyOptions.id;
+						if (buttonsReplyOptions.async !== undefined) requestBody.async = buttonsReplyOptions.async;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/send/buttons/reply',
+							requestBody,
+							i,
+						);
+					}
+
+					else if (operation === 'sendPollVote') {
+						const pollId = this.getNodeParameter('pollVoteId', i) as string;
+						const optionsInput = this.getNodeParameter('pollVoteOptions', i) as string;
+						const options = splitCommaList(optionsInput);
+						const pollVoteOptions = this.getNodeParameter('pollVoteAdditionalOptions', i, {}) as IDataObject;
+
+						const requestBody: IDataObject = { pollId, options };
+
+						if (pollVoteOptions.id) requestBody.id = pollVoteOptions.id;
+						if (pollVoteOptions.async !== undefined) requestBody.async = pollVoteOptions.async;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/send/poll/vote',
+							requestBody,
+							i,
+						);
+					}
+
+					else if (operation === 'sendRing') {
+						const phone = this.getNodeParameter('phone', i) as string;
+						const ringOptions = this.getNodeParameter('ringOptions', i, {}) as IDataObject;
+
+						const requestBody: IDataObject = { phone };
+
+						if (ringOptions.check !== undefined) requestBody.check = ringOptions.check;
+						if (ringOptions.durationSeconds) requestBody.durationSeconds = ringOptions.durationSeconds;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/send/ring',
+							requestBody,
+							i,
+						);
+					}
+
 					else if (operation === 'sendList') {
 						const phone = this.getNodeParameter('phone', i) as string;
 						const buttonText = this.getNodeParameter('listButtonText', i) as string;
@@ -970,8 +1417,7 @@ export class FZAP implements INodeType {
 
 						// Build contextInfo for replies and mentions
 						const listContextInfo: IDataObject = {};
-						if (listOptions.replyTo) listContextInfo.stanzaId = listOptions.replyTo;
-						if (listOptions.replyToParticipant) listContextInfo.participant = listOptions.replyToParticipant;
+						applyReplyTo(listContextInfo, listOptions);
 						if (listOptions.mentionedJid) {
 							const jids = (listOptions.mentionedJid as string).split(',').map((jid) => jid.trim()).filter(Boolean);
 							if (jids.length > 0) listContextInfo.mentionedJid = jids;
@@ -980,9 +1426,21 @@ export class FZAP implements INodeType {
 							requestBody.contextInfo = listContextInfo;
 						}
 
-						// JSON takes precedence if provided
-						if (listOptions.listSectionsJson) {
-							requestBody.sections = parseJsonField(listOptions.listSectionsJson as string, 'Sections (JSON)');
+						// v1 hides the JSON inside Options and lets it silently win over the visual
+						// editor. v2 asks which one to use.
+						const listVersion = this.getNode().typeVersion;
+						let listSectionsJson = '';
+						if (listVersion >= 2) {
+							const listSpecifyMode = this.getNodeParameter('listSpecifyMode', i, 'fields') as string;
+							if (listSpecifyMode === 'json') {
+								listSectionsJson = this.getNodeParameter('listSectionsSourceJson', i, '') as string;
+							}
+						} else {
+							listSectionsJson = (listOptions.listSectionsJson as string) || '';
+						}
+
+						if (listSectionsJson) {
+							requestBody.sections = parseJsonField(listSectionsJson, 'Sections (JSON)');
 						} else if (listSections.sections && Array.isArray(listSections.sections)) {
 							// Process visual section editor
 							const sections = (listSections.sections as IDataObject[]).map((section) => {
@@ -1023,23 +1481,89 @@ export class FZAP implements INodeType {
 
 					else if (operation === 'sendTemplate') {
 						const phone = this.getNodeParameter('phone', i) as string;
-						const templateButtonsJson = this.getNodeParameter('templateButtonsJson', i) as string;
-						const title = this.getNodeParameter('templateTitle', i, '') as string;
-						const text = this.getNodeParameter('templateText', i, '') as string;
-						const header = this.getNodeParameter('templateHeader', i, '') as string;
-						const footer = this.getNodeParameter('templateFooter', i, '') as string;
+						const templateName = this.getNodeParameter('templateName', i) as string;
+						const languageCode = this.getNodeParameter('templateLanguageCode', i) as string;
+						const templateVariables = this.getNodeParameter(
+							'templateVariableValues',
+							i,
+							{},
+						) as IDataObject;
+						const templateComponents = this.getNodeParameter(
+							'templateComponents',
+							i,
+							{},
+						) as IDataObject;
+						const templateComponentsJson = this.getNodeParameter(
+							'templateComponentsJson',
+							i,
+							'',
+						) as string;
 						const templateOptions = this.getNodeParameter('templateOptions', i, {}) as IDataObject;
 
 						const requestBody: IDataObject = {
 							phone,
-							templateButtons: parseJsonField(templateButtonsJson, 'Template Buttons (JSON)'),
+							templateName,
+							languageCode,
 						};
 
-						if (title) requestBody.title = title;
-						if (text) requestBody.text = text;
-						if (header) requestBody.header = header;
-						if (footer) requestBody.footer = footer;
+						// v1 shows all three inputs at once and resolves them by precedence
+						// (JSON > variables > manual components). v2 asks which one to use.
+						const templateVersion = this.getNode().typeVersion;
+						const templateMode =
+							templateVersion >= 2
+								? (this.getNodeParameter('templateSpecifyMode', i, 'variables') as string)
+								: '';
+						const templateUseJson =
+							templateVersion >= 2 ? templateMode === 'json' : Boolean(templateComponentsJson);
+						const templateUseVariables =
+							templateVersion >= 2 ? templateMode === 'variables' : true;
+						const templateUseComponents =
+							templateVersion >= 2 ? templateMode === 'components' : true;
+
+						if (templateUseJson) {
+							requestBody.components = parseJsonField(
+								templateComponentsJson,
+								'Template Components (JSON)',
+							);
+						} else if (templateUseVariables) {
+							const rawVarEntries = (templateVariables.variables as IDataObject[]) || [];
+							const seenSlots = new Set<string>();
+							for (const rawVar of rawVarEntries) {
+								const slot = String((rawVar as IDataObject).slot ?? '');
+								if (!slot) continue;
+								if (seenSlots.has(slot)) {
+									const slotParts = slot.split('|');
+									const slotLabel = slotParts.length > 3
+										? `${slotParts[0]} · {{${slotParts[3]}}} · ${slotParts[1]}`
+										: slot;
+									throw new NodeOperationError(
+										this.getNode(),
+										`Duplicate template variable: "${slotLabel}" is configured more than once. Each slot can only be filled once.`,
+										{ itemIndex: i },
+									);
+								}
+								seenSlots.add(slot);
+							}
+
+							const inferredComponents =
+								buildTemplateComponentsFromVariables(templateVariables);
+							if (inferredComponents.length > 0) {
+								requestBody.components = inferredComponents;
+							} else if (templateUseComponents) {
+								// v1 only: no inferred slots, so fall back to the manual editor.
+								const builtComponents = buildTemplateComponents(templateComponents);
+								if (builtComponents.length > 0) {
+									requestBody.components = builtComponents;
+								}
+							}
+						} else if (templateUseComponents) {
+							const builtComponents = buildTemplateComponents(templateComponents);
+							if (builtComponents.length > 0) {
+								requestBody.components = builtComponents;
+							}
+						}
 						if (templateOptions.id) requestBody.id = templateOptions.id;
+						if (templateOptions.stanzaId) requestBody.stanzaId = templateOptions.stanzaId;
 
 						responseData = await fzapApiRequest.call(
 							this,
@@ -1048,6 +1572,10 @@ export class FZAP implements INodeType {
 							requestBody,
 							i,
 						);
+					}
+
+					else if (operation === 'listTemplates') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/chat/templates', i);
 					}
 
 					else if (operation === 'downloadImage') {
@@ -1297,6 +1825,367 @@ export class FZAP implements INodeType {
 						responseData = await fzapApiRequest.call(this, 'POST', '/chat/presence', body, i);
 					}
 
+					// ----- History -----
+
+					else if (operation === 'listConversations') {
+						const filters = this.getNodeParameter('listConversationsFilters', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/chat/conversations',
+							{},
+							filters,
+							i,
+						);
+					}
+
+					else if (operation === 'listMessages') {
+						const filters = this.getNodeParameter('listMessagesFilters', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(this, 'GET', '/chat/messages', {}, filters, i);
+					}
+
+					else if (operation === 'getConversationMessages') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+						const options = this.getNodeParameter('conversationMessagesOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/chat/conversations/${encodeURIComponent(jid)}/messages`,
+							{},
+							options,
+							i,
+						);
+					}
+
+					else if (operation === 'searchConversation') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+						const options = this.getNodeParameter('searchConversationOptions', i, {}) as IDataObject;
+						const query: IDataObject = {
+							...options,
+							q: this.getNodeParameter('searchTerm', i) as string,
+						};
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/chat/conversations/${encodeURIComponent(jid)}/search`,
+							{},
+							query,
+							i,
+						);
+					}
+
+					else if (operation === 'getMessageMedia') {
+						const messageId = this.getNodeParameter('targetMessageId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/chat/messages/${encodeURIComponent(messageId)}/media`,
+							i,
+						);
+					}
+
+					else if (operation === 'exportHistory') {
+						const options = this.getNodeParameter('exportHistoryOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(this, 'GET', '/chat/export', {}, options, i);
+					}
+
+					else if (operation === 'getConversationAttribution') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/chat/conversations/${encodeURIComponent(jid)}/attribution`,
+							i,
+						);
+					}
+
+					else if (operation === 'clearConversation') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+						const options = this.getNodeParameter('conversationCleanupOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							`/chat/conversations/${encodeURIComponent(jid)}/clear`,
+							options,
+							i,
+						);
+					}
+
+					else if (operation === 'deleteConversation') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+						const options = this.getNodeParameter('conversationCleanupOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							`/chat/conversations/${encodeURIComponent(jid)}/delete`,
+							options,
+							i,
+						);
+					}
+
+					// ----- Local labels -----
+
+					else if (operation === 'listLabels') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/chat/labels', i);
+					}
+
+					else if (operation === 'getConversationLabels') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/chat/conversations/${encodeURIComponent(jid)}/labels`,
+							i,
+						);
+					}
+
+					else if (operation === 'setConversationLabels') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+						const collection = this.getNodeParameter('conversationLabels', i, {}) as IDataObject;
+						const entries = (collection.label as IDataObject[]) || [];
+
+						const labels = entries.map((entry) => {
+							const label: IDataObject = { label: entry.label };
+							if (entry.color) label.color = entry.color;
+							return label;
+						});
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'PUT',
+							`/chat/conversations/${encodeURIComponent(jid)}/labels`,
+							{ labels },
+							i,
+						);
+					}
+
+					// ----- Native WhatsApp labels -----
+
+					else if (operation === 'listWaLabels') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/chat/wa-labels', i);
+					}
+
+					else if (operation === 'createWaLabel' || operation === 'updateWaLabel') {
+						const name = this.getNodeParameter('waLabelName', i) as string;
+						const options = this.getNodeParameter('waLabelOptions', i, {}) as IDataObject;
+						const body: IDataObject = { name, ...options };
+
+						if (operation === 'createWaLabel') {
+							responseData = await fzapApiRequest.call(this, 'POST', '/chat/wa-labels', body, i);
+						} else {
+							const labelId = this.getNodeParameter('waLabelId', i) as string;
+							responseData = await fzapApiRequest.call(
+								this,
+								'PUT',
+								`/chat/wa-labels/${encodeURIComponent(labelId)}`,
+								body,
+								i,
+							);
+						}
+					}
+
+					else if (operation === 'deleteWaLabel') {
+						const labelId = this.getNodeParameter('waLabelId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'DELETE',
+							`/chat/wa-labels/${encodeURIComponent(labelId)}`,
+							i,
+						);
+					}
+
+					else if (operation === 'getConversationWaLabels') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/chat/conversations/${encodeURIComponent(jid)}/wa-labels`,
+							i,
+						);
+					}
+
+					else if (operation === 'setConversationWaLabels') {
+						const jid = this.getNodeParameter('conversationJid', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'PUT',
+							`/chat/conversations/${encodeURIComponent(jid)}/wa-labels`,
+							{ labelIds: parseWaLabelIds(this.getNodeParameter('waLabelIds', i, '') as string) },
+							i,
+						);
+					}
+
+					else if (operation === 'setMessageWaLabels') {
+						const messageId = this.getNodeParameter('targetMessageId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'PUT',
+							`/chat/messages/${encodeURIComponent(messageId)}/wa-labels`,
+							{ labelIds: parseWaLabelIds(this.getNodeParameter('waLabelIds', i, '') as string) },
+							i,
+						);
+					}
+
+					// ----- Message actions -----
+
+					else if (operation === 'forward') {
+						const options = this.getNodeParameter('forwardOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/forward',
+							{
+								phone: this.getNodeParameter('phone', i) as string,
+								toPhone: this.getNodeParameter('forwardToPhone', i) as string,
+								id: this.getNodeParameter('forwardMessageId', i) as string,
+								...options,
+							},
+							i,
+						);
+					}
+
+					else if (operation === 'star') {
+						const starAction = this.getNodeParameter('starAction', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/star',
+							{
+								phone: this.getNodeParameter('phone', i) as string,
+								id: this.getNodeParameter('starMessageId', i) as string,
+								starred: starAction === 'star',
+							},
+							i,
+						);
+					}
+
+					else if (operation === 'unread') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/unread',
+							{ phone: this.getNodeParameter('phone', i) as string },
+							i,
+						);
+					}
+
+					else if (operation === 'pinMessage') {
+						const pinAction = this.getNodeParameter('pinMessageAction', i) as string;
+						const shouldPin = pinAction === 'pin';
+
+						const body: IDataObject = {
+							phone: this.getNodeParameter('phone', i) as string,
+							id: this.getNodeParameter('pinMessageId', i) as string,
+							pinned: shouldPin,
+						};
+
+						if (shouldPin) {
+							body.duration = this.getNodeParameter('pinMessageDuration', i) as string;
+						}
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/chat/pin-message', body, i);
+					}
+
+					else if (operation === 'sendListReply') {
+						const options = this.getNodeParameter('listReplyOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/send/list/reply',
+							{
+								phone: this.getNodeParameter('phone', i) as string,
+								stanzaId: this.getNodeParameter('listReplyStanzaId', i) as string,
+								selectedRowId: this.getNodeParameter('listReplySelectedRowId', i) as string,
+								...options,
+							},
+							i,
+						);
+					}
+
+					// ----- Stickers -----
+
+					else if (operation === 'listStickers') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/chat/stickers', i);
+					}
+
+					else if (operation === 'deleteSticker') {
+						const sha = this.getNodeParameter('stickerSha', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'DELETE',
+							`/chat/stickers/${encodeURIComponent(sha)}`,
+							i,
+						);
+					}
+
+					// ----- Templates -----
+
+					else if (operation === 'createTemplate') {
+						const components = parseJsonField(
+							this.getNodeParameter('managedTemplateComponents', i),
+							'Components',
+						);
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/chat/templates',
+							{
+								name: this.getNodeParameter('managedTemplateName', i) as string,
+								language: this.getNodeParameter('templateLanguage', i) as string,
+								category: this.getNodeParameter('templateCategory', i) as string,
+								components,
+							},
+							i,
+						);
+					}
+
+					else if (operation === 'updateTemplate') {
+						const templateId = this.getNodeParameter('templateId', i) as string;
+						const components = parseJsonField(
+							this.getNodeParameter('managedTemplateComponents', i),
+							'Components',
+						);
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'PUT',
+							`/chat/templates/${encodeURIComponent(templateId)}`,
+							{ components },
+							i,
+						);
+					}
+
+					else if (operation === 'deleteTemplate') {
+						const templateId = this.getNodeParameter('templateId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'DELETE',
+							`/chat/templates/${encodeURIComponent(templateId)}`,
+							{ name: this.getNodeParameter('managedTemplateName', i) as string },
+							i,
+						);
+					}
+
 					else {
 						throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`);
 					}
@@ -1445,6 +2334,47 @@ export class FZAP implements INodeType {
 							'PUT',
 							'/user/profile/status',
 							{ status: statusText },
+							i,
+						);
+					}
+
+					else if (operation === 'block') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/user/block',
+							{ phone: this.getNodeParameter('blockPhone', i) as string },
+							i,
+						);
+					}
+
+					else if (operation === 'unblock') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/user/unblock',
+							{ phone: this.getNodeParameter('blockPhone', i) as string },
+							i,
+						);
+					}
+
+					else if (operation === 'getContact') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/user/contact',
+							{},
+							{ contactId: this.getNodeParameter('contactId', i) as string },
+							i,
+						);
+					}
+
+					else if (operation === 'setProfileAvatar') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'PUT',
+							'/user/profile/avatar',
+							{ image: this.getNodeParameter('profileAvatarImage', i) as string },
 							i,
 						);
 					}
@@ -1645,12 +2575,13 @@ export class FZAP implements INodeType {
 						const name = this.getNodeParameter('groupName', i) as string;
 						const participantsInput = this.getNodeParameter('participants', i) as string;
 						const participants = splitCommaList(participantsInput);
+						const options = this.getNodeParameter('groupCreateOptions', i, {}) as IDataObject;
 
 						responseData = await fzapApiRequest.call(
 							this,
 							'POST',
 							'/group/create',
-							{ name, participants },
+							{ name, participants, ...options },
 							i,
 						);
 					}
@@ -1773,6 +2704,178 @@ export class FZAP implements INodeType {
 						);
 					}
 
+					else if (operation === 'setJoinApproval') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/group/joinapproval',
+							{
+								groupJid: this.getNodeParameter('groupJid', i) as string,
+								enabled: this.getNodeParameter('groupJoinApprovalEnabled', i) as boolean,
+							},
+							i,
+						);
+					}
+
+					else if (operation === 'listJoinRequests') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/group/joinrequests',
+							{},
+							{ groupJid: this.getNodeParameter('groupJid', i) as string },
+							i,
+						);
+					}
+
+					else if (operation === 'decideJoinRequests') {
+						const participantsInput = this.getNodeParameter(
+							'groupJoinRequestParticipants',
+							i,
+						) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/group/joinrequests',
+							{
+								groupJid: this.getNodeParameter('groupJid', i) as string,
+								participants: splitCommaList(participantsInput),
+								action: this.getNodeParameter('groupJoinRequestAction', i) as string,
+							},
+							i,
+						);
+					}
+
+					else {
+						throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`);
+					}
+				}
+
+				// ========================================
+				//             COMMUNITY
+				// ========================================
+				else if (resource === 'community') {
+					if (operation === 'list') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/community/list', i);
+					}
+
+					else if (operation === 'getInfo') {
+						const communityJid = this.getNodeParameter('communityJid', i) as string;
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/community/info',
+							{},
+							{ communityJid },
+							i,
+						);
+					}
+
+					else if (operation === 'getSubGroups') {
+						const communityJid = this.getNodeParameter('communityJid', i) as string;
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/community/subgroups',
+							{},
+							{ communityJid },
+							i,
+						);
+					}
+
+					else if (operation === 'getParticipants') {
+						const communityJid = this.getNodeParameter('communityJid', i) as string;
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/community/participants',
+							{},
+							{ communityJid },
+							i,
+						);
+					}
+
+					else if (operation === 'create') {
+						const name = this.getNodeParameter('communityName', i) as string;
+						const participantsInput = this.getNodeParameter('communityParticipants', i, '') as string;
+						const options = this.getNodeParameter('communityCreateOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { name };
+
+						const participants = splitCommaList(participantsInput);
+						if (participants.length > 0) body.participants = participants;
+
+						// Booleans are pointers on the API side: sending one at all opts into applying it
+						// after creation, so only forward the options the user actually added.
+						if (options.announce !== undefined) body.announce = options.announce;
+						if (options.locked !== undefined) body.locked = options.locked;
+						if (options.joinApprovalRequired !== undefined) {
+							body.joinApprovalRequired = options.joinApprovalRequired;
+						}
+						if (options.defaultMembershipApprovalMode) {
+							body.defaultMembershipApprovalMode = options.defaultMembershipApprovalMode;
+						}
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/community/create', body, i);
+					}
+
+					else if (operation === 'update') {
+						const communityJid = this.getNodeParameter('communityJid', i) as string;
+						const updateFields = this.getNodeParameter('communityUpdateFields', i, {}) as IDataObject;
+
+						if (Object.keys(updateFields).length === 0) {
+							throw new NodeOperationError(
+								this.getNode(),
+								'No fields to update. Add at least one field under "Fields to Update".',
+								{ itemIndex: i },
+							);
+						}
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/community/update',
+							{ communityJid, ...updateFields },
+							i,
+						);
+					}
+
+					else if (operation === 'delete') {
+						const communityJid = this.getNodeParameter('communityJid', i) as string;
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/community/delete',
+							{ communityJid },
+							i,
+						);
+					}
+
+					else if (operation === 'link') {
+						const parentJid = this.getNodeParameter('parentJid', i) as string;
+						const childJid = this.getNodeParameter('childJid', i) as string;
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/community/link',
+							{ parentJid, childJid },
+							i,
+						);
+					}
+
+					else if (operation === 'unlink') {
+						const parentJid = this.getNodeParameter('parentJid', i) as string;
+						const childJid = this.getNodeParameter('childJid', i) as string;
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/community/unlink',
+							{ parentJid, childJid },
+							i,
+						);
+					}
+
 					else {
 						throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`);
 					}
@@ -1845,9 +2948,51 @@ export class FZAP implements INodeType {
 					}
 
 					else if (operation === 'createInstance') {
-						const dataJson = this.getNodeParameter('folderInstanceData', i) as string;
-						const body = parseJsonField(dataJson, 'Instance Data (JSON)') as IDataObject;
+						const extra = this.getNodeParameter(
+							'folderInstanceAdditionalFields',
+							i,
+							{},
+						) as IDataObject;
+
+						const body: IDataObject = {
+							name: this.getNodeParameter('folderInstanceName', i) as string,
+							token: this.getNodeParameter('folderInstanceToken', i) as string,
+						};
+
+						if (extra.bindAddress) body.bindAddress = extra.bindAddress;
+						if (extra.expiration) body.expiration = extra.expiration;
+						for (const key of ['metadata', 'proxyConfig', 's3Config'] as const) {
+							const parsed = parseJsonField(extra[key], key);
+							if (Object.keys(parsed).length > 0) body[key] = parsed;
+						}
+
+						// Legacy field. Before 0.2.0 it was the only input and sat at the top level, so
+						// read both places: workflows saved back then still have it there, and the
+						// parameter no longer exists in the description to migrate it for us.
+						Object.assign(
+							body,
+							parseJsonField(
+								this.getNodeParameter('folderInstanceData', i, '') || extra.folderInstanceData,
+								'Instance Data (JSON)',
+							),
+						);
+
 						responseData = await fzapApiRequest.call(this, 'POST', '/folder/instances', body, i);
+					}
+
+					else if (operation === 'updateMetadata') {
+						const metadata = parseJsonField(
+							this.getNodeParameter('folderMetadata', i),
+							'Metadata (JSON)',
+						);
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'PATCH',
+							'/folder/metadata',
+							{ metadata },
+							i,
+						);
 					}
 
 					else if (operation === 'deleteInstance') {
@@ -1881,6 +3026,184 @@ export class FZAP implements INodeType {
 				else if (resource === 'newsletter') {
 					if (operation === 'list') {
 						responseData = await fzapApiRequest.call(this, 'GET', '/newsletter/list', i);
+					}
+
+					else if (operation === 'follow') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/follow', { phone }, i);
+					}
+
+					else if (operation === 'unfollow') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/unfollow', { phone }, i);
+					}
+
+					else if (operation === 'react') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const serverId = this.getNodeParameter('newsletterServerId', i) as number;
+						const reaction = this.getNodeParameter('newsletterReaction', i) as string;
+						const options = this.getNodeParameter('newsletterReactOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, serverId, reaction };
+						if (options.id) body.id = options.id;
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/react', body, i);
+					}
+
+					else if (operation === 'sendText') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const text = this.getNodeParameter('newsletterText', i) as string;
+						const options = this.getNodeParameter('newsletterTextOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, body: text };
+						if (options.id) body.id = options.id;
+						if (options.linkPreview !== undefined) body.linkPreview = options.linkPreview;
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/send/text', body, i);
+					}
+
+					else if (operation === 'sendImage') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const image = this.getNodeParameter('newsletterImage', i) as string;
+						const options = this.getNodeParameter('newsletterImageOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, image };
+						if (options.caption) body.caption = options.caption;
+						if (options.fileName) body.fileName = options.fileName;
+						if (options.mimeType) body.mimeType = options.mimeType;
+						if (options.id) body.id = options.id;
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/send/image', body, i);
+					}
+
+					else if (operation === 'sendVideo') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const video = this.getNodeParameter('newsletterVideo', i) as string;
+						const options = this.getNodeParameter('newsletterVideoOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, video };
+						if (options.caption) body.caption = options.caption;
+						if (options.fileName) body.fileName = options.fileName;
+						if (options.mimeType) body.mimeType = options.mimeType;
+						if (options.id) body.id = options.id;
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/send/video', body, i);
+					}
+
+					else if (operation === 'sendDocument') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const document = this.getNodeParameter('newsletterDocument', i) as string;
+						const fileName = this.getNodeParameter('newsletterFileName', i) as string;
+						const options = this.getNodeParameter('newsletterDocumentOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, document, fileName };
+						if (options.caption) body.caption = options.caption;
+						if (options.mimeType) body.mimeType = options.mimeType;
+						if (options.id) body.id = options.id;
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/send/document', body, i);
+					}
+
+					else if (operation === 'sendAudio') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const audio = this.getNodeParameter('newsletterAudio', i) as string;
+						const options = this.getNodeParameter('newsletterAudioOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, audio, ...options };
+
+						responseData = await fzapApiRequest.call(this, 'POST', '/newsletter/send/audio', body, i);
+					}
+
+					else if (operation === 'sendSticker') {
+						const phone = this.getNodeParameter('newsletterJid', i) as string;
+						const sticker = this.getNodeParameter('newsletterSticker', i) as string;
+						const options = this.getNodeParameter('newsletterStickerOptions', i, {}) as IDataObject;
+
+						const body: IDataObject = { phone, sticker, ...options };
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/newsletter/send/sticker',
+							body,
+							i,
+						);
+					}
+
+					else if (operation === 'getInfo') {
+						const lookupBy = this.getNodeParameter('newsletterLookupBy', i) as string;
+						const query: IDataObject =
+							lookupBy === 'invite'
+								? { invite: this.getNodeParameter('newsletterInvite', i) as string }
+								: { jid: this.getNodeParameter('newsletterInfoJid', i) as string };
+
+						responseData = await fzapApiRequest.call(this, 'GET', '/newsletter/info', {}, query, i);
+					}
+
+					else if (operation === 'getMessages') {
+						const options = this.getNodeParameter('newsletterMessagesOptions', i, {}) as IDataObject;
+						const query: IDataObject = {
+							jid: this.getNodeParameter('newsletterJid', i) as string,
+							...options,
+						};
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/newsletter/messages',
+							{},
+							query,
+							i,
+						);
+					}
+
+					else if (operation === 'create') {
+						const options = this.getNodeParameter('newsletterCreateOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/newsletter/create',
+							{ name: this.getNodeParameter('newsletterName', i) as string, ...options },
+							i,
+						);
+					}
+
+					else if (operation === 'update') {
+						const fields = this.getNodeParameter('newsletterUpdateFields', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/newsletter/update',
+							{ jid: this.getNodeParameter('newsletterJid', i) as string, ...fields },
+							i,
+						);
+					}
+
+					else if (operation === 'delete') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/newsletter/delete',
+							{ jid: this.getNodeParameter('newsletterJid', i) as string },
+							i,
+						);
+					}
+
+					else if (operation === 'mute') {
+						const muteAction = this.getNodeParameter('newsletterMuteAction', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/newsletter/mute',
+							{
+								jid: this.getNodeParameter('newsletterJid', i) as string,
+								mute: muteAction === 'mute',
+							},
+							i,
+						);
 					}
 
 					else {
@@ -2006,6 +3329,173 @@ export class FZAP implements INodeType {
 						);
 					}
 
+					// ----- Contacts, funnel and tracking -----
+
+					else if (operation === 'getContacts') {
+						const filters = this.getNodeParameter('contactsFilters', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/paid-traffic/contacts',
+							{},
+							filters,
+							i,
+						);
+					}
+
+					else if (operation === 'getFunnel') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/paid-traffic/funnel', i);
+					}
+
+					else if (operation === 'saveFunnel') {
+						const collection = this.getNodeParameter('funnelStages', i, {}) as IDataObject;
+						const entries = (collection.stages as IDataObject[]) || [];
+
+						const stages = entries.map((entry, position) => {
+							const stage: IDataObject = {
+								position,
+								label: entry.label,
+								eventNames: splitCommaList(String(entry.eventNames ?? '')),
+							};
+							if (entry.id) stage.id = entry.id;
+							if (entry.color) stage.color = entry.color;
+							return stage;
+						});
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'PUT',
+							'/paid-traffic/funnel',
+							{ stages },
+							i,
+						);
+					}
+
+					else if (operation === 'getTrackingEvents') {
+						const options = this.getNodeParameter('trackingEventsOptions', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							'/paid-traffic/tracking-events',
+							{},
+							options,
+							i,
+						);
+					}
+
+					// ----- Campaigns -----
+
+					else if (operation === 'getCampaigns') {
+						responseData = await fzapApiRequest.call(this, 'GET', '/paid-traffic/campaigns', i);
+					}
+
+					else if (operation === 'saveCampaign') {
+						const extra = this.getNodeParameter('campaignAdditionalFields', i, {}) as IDataObject;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/paid-traffic/campaigns',
+							{
+								slug: this.getNodeParameter('campaignSlug', i) as string,
+								destinationPhone: this.getNodeParameter('campaignDestinationPhone', i) as string,
+								pageDomain: this.getNodeParameter('campaignPageDomain', i) as string,
+								...extra,
+							},
+							i,
+						);
+					}
+
+					else if (operation === 'deleteCampaign') {
+						const campaignId = this.getNodeParameter('trackingCampaignId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'DELETE',
+							`/paid-traffic/campaigns/${encodeURIComponent(campaignId)}`,
+							i,
+						);
+					}
+
+					// ----- Single lead -----
+
+					else if (operation === 'getLead') {
+						const leadId = this.getNodeParameter('leadId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/paid-traffic/leads/${encodeURIComponent(leadId)}`,
+							i,
+						);
+					}
+
+					else if (operation === 'getLeadJourney') {
+						const leadId = this.getNodeParameter('leadId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/paid-traffic/leads/${encodeURIComponent(leadId)}/journey`,
+							i,
+						);
+					}
+
+					else if (operation === 'getConversionHistory') {
+						const leadId = this.getNodeParameter('leadId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/paid-traffic/leads/${encodeURIComponent(leadId)}/conversion-history`,
+							i,
+						);
+					}
+
+					else if (operation === 'getLeadUserDataCache') {
+						const leadId = this.getNodeParameter('leadId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'GET',
+							`/paid-traffic/leads/${encodeURIComponent(leadId)}/user-data-cache`,
+							i,
+						);
+					}
+
+					else if (operation === 'resolveLeadLid') {
+						const leadId = this.getNodeParameter('leadId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							`/paid-traffic/leads/${encodeURIComponent(leadId)}/resolve-lid`,
+							i,
+						);
+					}
+
+					else if (operation === 'sendLeadWebhook') {
+						const leadId = this.getNodeParameter('leadId', i) as string;
+
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							`/paid-traffic/leads/${encodeURIComponent(leadId)}/webhook`,
+							i,
+						);
+					}
+
+					else if (operation === 'testConversion') {
+						responseData = await fzapApiRequest.call(
+							this,
+							'POST',
+							'/paid-traffic/test-conversion',
+							i,
+						);
+					}
+
 					else {
 						throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`);
 					}
@@ -2034,14 +3524,17 @@ export class FZAP implements INodeType {
 
 						const response = await this.helpers.httpRequest(options);
 
-						if (response.statusCode >= 400) {
-							throw new NodeOperationError(
-								this.getNode(),
-								response.body?.error || response.body?.message || `HTTP ${response.statusCode}`,
-							);
-						}
+							if (response.statusCode >= 400) {
+								throw new NodeOperationError(
+									this.getNode(),
+									response.body?.error || response.body?.message || `HTTP ${response.statusCode}`,
+									{ itemIndex: i },
+								);
+							}
 
-						const binaryData = await this.helpers.prepareBinaryData(response.body as unknown as any);
+							const binaryData = await this.helpers.prepareBinaryData(
+								response.body as Parameters<typeof this.helpers.prepareBinaryData>[0],
+							);
 						returnData.push({
 							json: {
 								statusCode: response.statusCode,
