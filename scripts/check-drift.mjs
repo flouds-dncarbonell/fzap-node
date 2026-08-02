@@ -26,9 +26,9 @@ const baseline = process.argv.includes('--against-source')
 	: JSON.parse(readFileSync(baselinePath, 'utf8'));
 
 const NODE_FILES = [
-	'nodes/FZAP/FZAP.node.ts',
+	'nodes/FZAP/Fzap.node.ts',
 	'nodes/FZAP/GenericFunctions.ts',
-	'nodes/FZAP/FZAPTrigger.node.ts',
+	'nodes/FZAP/FzapTrigger.node.ts',
 ];
 
 /** Normaliza params: `${x}` e {id} viram {p}, igual ao extrator. */
@@ -60,7 +60,7 @@ function nodeCalls() {
 }
 
 function triggerEvents() {
-	const src = readFileSync(join(root, 'nodes/FZAP/FZAPTrigger.node.ts'), 'utf8');
+	const src = readFileSync(join(root, 'nodes/FZAP/FzapTrigger.node.ts'), 'utf8');
 	// Event names are not all bare words: the VoIP lifecycle uses dots (`call.ringing`)
 	// and the WAHA bundle an underscore (`WAHA_MEGA`). Matching only [A-Za-z] reported
 	// them as missing while they sat right there in the list.

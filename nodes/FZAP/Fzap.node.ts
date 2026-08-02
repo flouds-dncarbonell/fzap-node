@@ -47,7 +47,10 @@ import {
 	downloadFields,
 } from './descriptions';
 
-export class FZAP implements INodeType {
+// The class name must match the file name: n8n instantiates `require(file).<FileName>`,
+// so renaming the file to Fzap.node.ts without renaming this class fails to load.
+// The node's identity comes from `description.name` below, which is unchanged.
+export class Fzap implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'FZAP',
 		name: 'fzap',
@@ -507,6 +510,9 @@ export class FZAP implements INodeType {
 				.map((component): IDataObject => {
 					const parameters = ((component.parameters as IDataObject[]) || [])
 						.sort((a, b) => Number(a.__slotIndex ?? 0) - Number(b.__slotIndex ?? 0))
+						// __slotIndex is the sort key we attached upstream; destructuring it out is
+						// how it gets dropped from the payload, so the binding is unused by design.
+						// eslint-disable-next-line @typescript-eslint/no-unused-vars
 						.map(({ __slotIndex, ...parameter }) => parameter as IDataObject);
 					return {
 						...component,

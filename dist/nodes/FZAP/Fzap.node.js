@@ -1,10 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FZAP = void 0;
+exports.Fzap = void 0;
 const n8n_workflow_1 = require("n8n-workflow");
 const GenericFunctions_1 = require("./GenericFunctions");
 const descriptions_1 = require("./descriptions");
-class FZAP {
+class Fzap {
     constructor() {
         this.description = {
             displayName: 'FZAP',
@@ -2381,5 +2381,5 @@ class FZAP {
         return [returnData];
     }
 }
-exports.FZAP = FZAP;
-//# sourceMappingURL=FZAP.node.js.map
+exports.Fzap = Fzap;
+//# sourceMappingURL=Fzap.node.js.map

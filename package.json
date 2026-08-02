@@ -41,8 +41,8 @@
             "dist/credentials/FZapApi.credentials.js"
         ],
         "nodes": [
-            "dist/nodes/FZAP/FZAP.node.js",
-            "dist/nodes/FZAP/FZAPTrigger.node.js"
+            "dist/nodes/FZAP/Fzap.node.js",
+            "dist/nodes/FZAP/FzapTrigger.node.js"
         ]
     },
     "devDependencies": {

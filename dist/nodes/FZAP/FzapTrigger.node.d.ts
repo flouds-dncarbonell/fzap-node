@@ -1,5 +1,5 @@
 import type { IHookFunctions, ILoadOptionsFunctions, IWebhookFunctions, INodeType, INodeTypeDescription, IWebhookResponseData, INodePropertyOptions } from 'n8n-workflow';
-export declare class FZAPTrigger implements INodeType {
+export declare class FzapTrigger implements INodeType {
     description: INodeTypeDescription;
     methods: {
         loadOptions: {

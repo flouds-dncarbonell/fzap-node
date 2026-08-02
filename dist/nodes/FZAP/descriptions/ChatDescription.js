@@ -527,25 +527,18 @@ exports.chatFields = [
                 description: 'Caption for the video',
             },
             {
+                displayName: 'Custom Message ID',
+                name: 'id',
+                type: 'string',
+                default: '',
+                description: 'Custom message ID (auto-generated if omitted)',
+            },
+            {
                 displayName: 'File Name',
                 name: 'fileName',
                 type: 'string',
                 default: '',
                 description: 'File name (used when sending as document)',
-            },
-            {
-                displayName: 'View Once',
-                name: 'viewOnce',
-                type: 'boolean',
-                default: false,
-                description: 'Whether to send as view-once',
-            },
-            {
-                displayName: 'Mime Type',
-                name: 'mimeType',
-                type: 'string',
-                default: '',
-                description: 'Force MIME type (e.g. video/mp4)',
             },
             {
                 displayName: 'Mention All',
@@ -562,11 +555,11 @@ exports.chatFields = [
                 description: 'Comma-separated list of JIDs to mention (e.g., 5511999999999@s.whatsapp.net)',
             },
             {
-                displayName: 'Custom Message ID',
-                name: 'id',
+                displayName: 'Mime Type',
+                name: 'mimeType',
                 type: 'string',
                 default: '',
-                description: 'Custom message ID (auto-generated if omitted)',
+                description: 'Force MIME type (e.g. video/mp4)',
             },
             {
                 displayName: 'Reply To Message ID',
@@ -581,6 +574,13 @@ exports.chatFields = [
                 type: 'string',
                 default: '',
                 description: 'JID of whoever sent the quoted message. Required whenever Reply To Message ID is set — in a one-to-one chat it is the contact itself.',
+            },
+            {
+                displayName: 'View Once',
+                name: 'viewOnce',
+                type: 'boolean',
+                default: false,
+                description: 'Whether to send as view-once',
             },
         ],
     },
@@ -612,18 +612,18 @@ exports.chatFields = [
         },
         options: [
             {
-                displayName: 'PNG Thumbnail',
-                name: 'pngThumbnail',
-                type: 'string',
-                default: '',
-                description: 'Base64 thumbnail override',
-            },
-            {
                 displayName: 'Check WhatsApp',
                 name: 'check',
                 type: 'boolean',
                 default: false,
                 description: 'Whether to validate JID before sending',
+            },
+            {
+                displayName: 'Custom Message ID',
+                name: 'id',
+                type: 'string',
+                default: '',
+                description: 'Custom message ID (auto-generated if omitted)',
             },
             {
                 displayName: 'Mention All',
@@ -640,11 +640,11 @@ exports.chatFields = [
                 description: 'Comma-separated list of JIDs to mention (e.g., 5511999999999@s.whatsapp.net)',
             },
             {
-                displayName: 'Custom Message ID',
-                name: 'id',
+                displayName: 'PNG Thumbnail',
+                name: 'pngThumbnail',
                 type: 'string',
                 default: '',
-                description: 'Custom message ID (auto-generated if omitted)',
+                description: 'Base64 thumbnail override',
             },
             {
                 displayName: 'Reply To Message ID',
@@ -713,6 +713,20 @@ exports.chatFields = [
                 description: 'Whether to validate JID before sending',
             },
             {
+                displayName: 'Custom Message ID',
+                name: 'id',
+                type: 'string',
+                default: '',
+                description: 'Custom message ID (auto-generated if omitted)',
+            },
+            {
+                displayName: 'Mentioned JIDs',
+                name: 'mentionedJid',
+                type: 'string',
+                default: '',
+                description: 'Comma-separated list of JIDs to mention (e.g., 5511999999999@s.whatsapp.net)',
+            },
+            {
                 displayName: 'Reply To Message ID',
                 name: 'replyTo',
                 type: 'string',
@@ -725,20 +739,6 @@ exports.chatFields = [
                 type: 'string',
                 default: '',
                 description: 'JID of whoever sent the quoted message. Required whenever Reply To Message ID is set — in a one-to-one chat it is the contact itself.',
-            },
-            {
-                displayName: 'Mentioned JIDs',
-                name: 'mentionedJid',
-                type: 'string',
-                default: '',
-                description: 'Comma-separated list of JIDs to mention (e.g., 5511999999999@s.whatsapp.net)',
-            },
-            {
-                displayName: 'Custom Message ID',
-                name: 'id',
-                type: 'string',
-                default: '',
-                description: 'Custom message ID (auto-generated if omitted)',
             },
         ],
     },
@@ -832,6 +832,20 @@ exports.chatFields = [
                 description: 'Whether to validate JID before sending',
             },
             {
+                displayName: 'Custom Message ID',
+                name: 'id',
+                type: 'string',
+                default: '',
+                description: 'Custom message ID (auto-generated if omitted)',
+            },
+            {
+                displayName: 'Mentioned JIDs',
+                name: 'mentionedJid',
+                type: 'string',
+                default: '',
+                description: 'Comma-separated list of JIDs to mention (e.g., 5511999999999@s.whatsapp.net)',
+            },
+            {
                 displayName: 'Reply To Message ID',
                 name: 'replyTo',
                 type: 'string',
@@ -844,20 +858,6 @@ exports.chatFields = [
                 type: 'string',
                 default: '',
                 description: 'JID of whoever sent the quoted message. Required whenever Reply To Message ID is set — in a one-to-one chat it is the contact itself.',
-            },
-            {
-                displayName: 'Mentioned JIDs',
-                name: 'mentionedJid',
-                type: 'string',
-                default: '',
-                description: 'Comma-separated list of JIDs to mention (e.g., 5511999999999@s.whatsapp.net)',
-            },
-            {
-                displayName: 'Custom Message ID',
-                name: 'id',
-                type: 'string',
-                default: '',
-                description: 'Custom message ID (auto-generated if omitted)',
             },
         ],
     },
@@ -1081,6 +1081,38 @@ exports.chatFields = [
                 displayName: 'Button',
                 values: [
                     {
+                        displayName: 'Button ID',
+                        name: 'buttonId',
+                        type: 'string',
+                        default: '',
+                        description: 'Optional button ID (auto-generated if omitted)',
+                    },
+                    {
+                        displayName: 'Button Text',
+                        name: 'buttonText',
+                        type: 'string',
+                        default: '',
+                        required: true,
+                        description: 'Text displayed on the button',
+                    },
+                    {
+                        displayName: 'Copy Code',
+                        name: 'copyCode',
+                        type: 'string',
+                        default: '',
+                        required: true,
+                        description: 'Code or text to copy to clipboard',
+                    },
+                    {
+                        displayName: 'Phone Number',
+                        name: 'phoneNumber',
+                        type: 'string',
+                        default: '',
+                        required: true,
+                        placeholder: '5511999999999',
+                        description: 'Phone number to call (with country code)',
+                    },
+                    {
                         displayName: 'Type',
                         name: 'type',
                         type: 'options',
@@ -1110,59 +1142,12 @@ exports.chatFields = [
                         description: 'Button type (URL/Call/Copy only work in interactive mode)',
                     },
                     {
-                        displayName: 'Button Text',
-                        name: 'buttonText',
-                        type: 'string',
-                        default: '',
-                        required: true,
-                        description: 'Text displayed on the button',
-                    },
-                    {
-                        displayName: 'Button ID',
-                        name: 'buttonId',
-                        type: 'string',
-                        default: '',
-                        description: 'Optional button ID (auto-generated if omitted)',
-                    },
-                    {
                         displayName: 'URL',
                         name: 'url',
                         type: 'string',
                         default: '',
                         required: true,
                         description: 'URL to open when button is clicked',
-                        displayOptions: {
-                            show: {
-                                type: ['url'],
-                            },
-                        },
-                    },
-                    {
-                        displayName: 'Phone Number',
-                        name: 'phoneNumber',
-                        type: 'string',
-                        default: '',
-                        required: true,
-                        placeholder: '5511999999999',
-                        description: 'Phone number to call (with country code)',
-                        displayOptions: {
-                            show: {
-                                type: ['call'],
-                            },
-                        },
-                    },
-                    {
-                        displayName: 'Copy Code',
-                        name: 'copyCode',
-                        type: 'string',
-                        default: '',
-                        required: true,
-                        description: 'Code or text to copy to clipboard',
-                        displayOptions: {
-                            show: {
-                                type: ['copy'],
-                            },
-                        },
                     },
                 ],
             },
@@ -1632,34 +1617,11 @@ exports.chatFields = [
                 displayName: 'Variable',
                 values: [
                     {
-                        displayName: 'Variable Slot Name or ID',
-                        name: 'slot',
-                        type: 'options',
-                        typeOptions: {
-                            loadOptionsMethod: 'getTemplateVariables',
-                            loadOptionsDependsOn: [
-                                'templateName',
-                                'templateLanguageCode',
-                                'accessMode',
-                                'instanceToken',
-                            ],
-                        },
-                        required: true,
-                        default: '',
-                        allowArbitraryValues: true,
-                        description: 'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
-                    },
-                    {
-                        displayName: 'Value',
-                        name: 'value',
+                        displayName: 'File Name',
+                        name: 'fileName',
                         type: 'string',
                         default: '',
-                        description: 'Text to substitute into this slot',
-                        displayOptions: {
-                            show: {
-                                slot: [{ _cnd: { regex: '^([={].*|[^|]*\\|(text|coupon_code)\\|.*)$' } }],
-                            },
-                        },
+                        description: 'Filename shown to the recipient. Documents only.',
                     },
                     {
                         displayName: 'Media Link',
@@ -1667,23 +1629,6 @@ exports.chatFields = [
                         type: 'string',
                         default: '',
                         description: 'Public URL of the image, video or document for this slot',
-                        displayOptions: {
-                            show: {
-                                slot: [{ _cnd: { regex: '^([={].*|[^|]*\\|(image|video|document)\\|.*)$' } }],
-                            },
-                        },
-                    },
-                    {
-                        displayName: 'File Name',
-                        name: 'fileName',
-                        type: 'string',
-                        default: '',
-                        description: 'Filename shown to the recipient. Documents only.',
-                        displayOptions: {
-                            show: {
-                                slot: [{ _cnd: { regex: '^([={].*|[^|]*\\|document\\|.*)$' } }],
-                            },
-                        },
                     },
                     {
                         displayName: 'Payload',
@@ -1691,11 +1636,22 @@ exports.chatFields = [
                         type: 'string',
                         default: '',
                         description: 'Payload sent back when the recipient taps this quick reply button',
-                        displayOptions: {
-                            show: {
-                                slot: [{ _cnd: { regex: '^([={].*|[^|]*\\|payload\\|.*)$' } }],
-                            },
-                        },
+                    },
+                    {
+                        displayName: 'Value',
+                        name: 'value',
+                        type: 'string',
+                        default: '',
+                        description: 'Text to substitute into this slot',
+                    },
+                    {
+                        displayName: 'Variable Slot Name or ID',
+                        name: 'slot',
+                        type: 'options',
+                        required: true,
+                        default: '',
+                        allowArbitraryValues: true,
+                        description: 'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
                     },
                 ],
             },
@@ -1804,6 +1760,27 @@ exports.chatFields = [
                                 displayName: 'Parameter',
                                 values: [
                                     {
+                                        displayName: 'File Name',
+                                        name: 'fileName',
+                                        type: 'string',
+                                        default: '',
+                                        description: 'Optional filename when using document parameters',
+                                    },
+                                    {
+                                        displayName: 'Media Link',
+                                        name: 'mediaLink',
+                                        type: 'string',
+                                        default: '',
+                                        description: 'Public URL for image, video, or document media',
+                                    },
+                                    {
+                                        displayName: 'Parameter Name',
+                                        name: 'parameterName',
+                                        type: 'string',
+                                        default: '',
+                                        description: 'Named placeholder, for example nome_paciente',
+                                    },
+                                    {
                                         displayName: 'Parameter Type',
                                         name: 'type',
                                         type: 'options',
@@ -1833,16 +1810,11 @@ exports.chatFields = [
                                         description: 'Parameter type expected by the template slot',
                                     },
                                     {
-                                        displayName: 'Parameter Name',
-                                        name: 'parameterName',
+                                        displayName: 'Payload',
+                                        name: 'payload',
                                         type: 'string',
                                         default: '',
-                                        description: 'Named placeholder, for example nome_paciente',
-                                        displayOptions: {
-                                            show: {
-                                                type: ['text'],
-                                            },
-                                        },
+                                        description: 'Payload value for quick reply buttons',
                                     },
                                     {
                                         displayName: 'Text',
@@ -1850,47 +1822,6 @@ exports.chatFields = [
                                         type: 'string',
                                         default: '',
                                         description: 'Text value for this parameter',
-                                        displayOptions: {
-                                            show: {
-                                                type: ['text'],
-                                            },
-                                        },
-                                    },
-                                    {
-                                        displayName: 'Payload',
-                                        name: 'payload',
-                                        type: 'string',
-                                        default: '',
-                                        description: 'Payload value for quick reply buttons',
-                                        displayOptions: {
-                                            show: {
-                                                type: ['payload'],
-                                            },
-                                        },
-                                    },
-                                    {
-                                        displayName: 'Media Link',
-                                        name: 'mediaLink',
-                                        type: 'string',
-                                        default: '',
-                                        description: 'Public URL for image, video, or document media',
-                                        displayOptions: {
-                                            show: {
-                                                type: ['document', 'image', 'video'],
-                                            },
-                                        },
-                                    },
-                                    {
-                                        displayName: 'File Name',
-                                        name: 'fileName',
-                                        type: 'string',
-                                        default: '',
-                                        description: 'Optional filename when using document parameters',
-                                        displayOptions: {
-                                            show: {
-                                                type: ['document'],
-                                            },
-                                        },
                                     },
                                 ],
                             },
@@ -2235,10 +2166,10 @@ exports.chatFields = [
         name: 'presenceState',
         type: 'options',
         options: [
+            { name: 'Available', value: 'available' },
             { name: 'Composing', value: 'composing' },
             { name: 'Paused', value: 'paused' },
             { name: 'Recording', value: 'recording' },
-            { name: 'Available', value: 'available' },
             { name: 'Unavailable', value: 'unavailable' },
         ],
         required: true,
@@ -2308,6 +2239,18 @@ exports.chatFields = [
                 },
             },
             {
+                displayName: 'File Name',
+                name: 'fileName',
+                type: 'string',
+                default: '',
+                description: 'Custom file name for the media',
+                displayOptions: {
+                    show: {
+                        '/operation': ['sendImage', 'sendAudio'],
+                    },
+                },
+            },
+            {
                 displayName: 'Link Preview',
                 name: 'linkPreview',
                 type: 'boolean',
@@ -2340,18 +2283,6 @@ exports.chatFields = [
                 displayOptions: {
                     show: {
                         '/operation': ['sendText', 'sendImage', 'sendAudio', 'sendDocument'],
-                    },
-                },
-            },
-            {
-                displayName: 'File Name',
-                name: 'fileName',
-                type: 'string',
-                default: '',
-                description: 'Custom file name for the media',
-                displayOptions: {
-                    show: {
-                        '/operation': ['sendImage', 'sendAudio'],
                     },
                 },
             },
